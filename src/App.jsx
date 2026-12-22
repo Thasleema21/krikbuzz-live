@@ -34,7 +34,7 @@ function App() {
   }, [socket]);
 
   useEffect(() => {
-    const newSocket = io('http://localhost:5000');
+    const newSocket = io('https://krikbuzz-backend-jte1.onrender.com');
 
     setSocket(newSocket);
 
@@ -70,7 +70,7 @@ function App() {
   }, [socket]);
 
   useEffect(() => {
-    fetch('http://localhost:5000/api/score')
+    fetch('https://krikbuzz-backend-jte1.onrender.com/api/score')
       .then(response => response.json())
       .then(data => {
         console.log('Backend score:', data);
@@ -90,7 +90,7 @@ function App() {
   const [aiAnswer, setAiAnswer] = useState('')
   async function updateScore(newRuns, newWickets) {
     try {
-      const response = await fetch('http://localhost:5000/api/score/update', {
+      const response = await fetch('https://krikbuzz-backend-jte1.onrender.com/api/score/update', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json'
