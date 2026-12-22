@@ -1,0 +1,416 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background: #f0f4f1;
+  color: #172b24;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+.navbar {
+  background: linear-gradient(120deg, #071f17, #145238);
+  color: white;
+  padding: 25px 8%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 4px 18px #071f1725;
+}
+
+.navbar h1 {
+  color: white;
+  font-size: 29px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.navbar span {
+  color: #a7f3d0;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+
+.container {
+  max-width: 900px;
+  margin: 40px auto;
+  padding: 20px;
+}
+
+.live {
+  color: #dc2626;
+  font-weight: 800;
+  margin-bottom: 18px;
+  text-align: center;
+  letter-spacing: 1px;
+}
+
+.score-card {
+  background: white;
+  padding: 32px;
+  border-radius: 20px;
+  box-shadow: 0 8px 30px #102d2212;
+  border: 1px solid #e5eee8;
+}
+
+.score-card h2 {
+  font-size: 27px;
+  color: #102d22;
+}
+
+.match-info {
+  color: #64748b;
+  margin-top: 8px;
+}
+
+.score {
+  background: linear-gradient(140deg, #09291d, #17613e);
+  color: white;
+  text-align: center;
+  padding: 42px 25px;
+  margin: 25px 0;
+  border-radius: 18px;
+  box-shadow: 0 8px 22px #102d2230;
+}
+
+.score,
+.score h1,
+.score p {
+  color: white;
+}
+
+.score h1 {
+  font-size: 44px;
+  font-weight: 800;
+}
+
+.score p {
+  margin-top: 12px;
+  font-size: 17px;
+}
+
+.teams {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.teams p {
+  margin-top: 8px;
+  color: #64748b;
+}
+
+.status {
+  background: #dcfce7;
+  color: #166534;
+  padding: 16px;
+  margin-top: 25px;
+  border-radius: 10px;
+  text-align: center;
+  font-weight: 600;
+}
+
+.match-details {
+  margin-top: 25px;
+  padding: 25px;
+  background: #f7faf8;
+  border: 1px solid #e5eee8;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.match-details h3,
+.recent-balls h3 {
+  margin-bottom: 16px;
+  color: #102d22;
+}
+
+.match-details p {
+  margin: 12px 0;
+  color: #475569;
+}
+
+.recent-balls {
+  margin-top: 28px;
+}
+
+.balls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.balls span {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #102d22;
+  color: white;
+  border-radius: 50%;
+  font-weight: bold;
+  box-shadow: 0 3px 8px #102d2225;
+}
+
+.score-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.score-buttons button {
+  background: #16a34a;
+  color: white;
+  border: none;
+  padding: 13px 20px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+.score-buttons button:hover {
+  background: #15803d;
+  transform: translateY(-2px);
+}
+
+.prediction {
+  margin-top: 25px;
+  padding: 25px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.prediction h3 {
+  color: #1e3a8a;
+  margin-bottom: 14px;
+}
+
+.prediction p {
+  color: #1e293b;
+  margin-bottom: 18px;
+  font-weight: bold;
+}
+
+.prediction button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.prediction button:hover {
+  background: #1d4ed8;
+}
+
+.fan-chat {
+  margin-top: 25px;
+  padding: 24px;
+  background: white;
+  border: 1px solid #e5eee8;
+  border-radius: 16px;
+  box-shadow: 0 5px 20px #102d220b;
+}
+
+.fan-chat h3 {
+  margin-bottom: 18px;
+  text-align: center;
+  color: #102d22;
+}
+
+.chat-messages {
+  min-height: 100px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 10px;
+}
+
+.chat-messages p {
+  padding: 10px 12px;
+  margin-bottom: 7px;
+  background: #dcfce7;
+  border-radius: 9px;
+  color: #14532d;
+}
+
+.chat-input {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+}
+
+.chat-input input:focus,
+.ai-commentary input:focus {
+  border-color: #16a34a;
+}
+
+.chat-input button {
+  padding: 12px 20px;
+  background: #102d22;
+  color: white;
+  border: none;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.ai-commentary {
+  margin-top: 25px;
+  padding: 24px;
+  background: #f5f3ff;
+  border: 1px solid #e9d5ff;
+  border-radius: 14px;
+}
+
+.ai-commentary h3 {
+  margin-bottom: 14px;
+  color: #4c1d95;
+}
+
+.ai-commentary p {
+  margin-bottom: 15px;
+  color: #475569;
+}
+
+.ai-commentary input {
+  width: 100%;
+  padding: 13px;
+  margin: 10px 0;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  outline: none;
+}
+
+.ai-commentary button {
+  background: #6d28d9;
+  color: white;
+  border: none;
+  padding: 13px 22px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+button {
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid #16a34a;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 20px;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .navbar h1 {
+    font-size: 24px;
+  }
+
+  .container {
+    margin: 20px auto;
+    padding: 12px;
+  }
+
+  .score-card {
+    padding: 18px;
+  }
+
+  .score {
+    padding: 30px 15px;
+  }
+
+  .score h1 {
+    font-size: 32px;
+  }
+
+  .teams {
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .score-buttons button {
+    padding: 11px 14px;
+  }
+
+  .chat-input {
+    flex-wrap: wrap;
+  }
+
+  .chat-input button {
+    flex-shrink: 0;
+  }
+}
+
+/* KrikBuzz premium finishing touches */
+
+/* 1. White logo and header */
+.navbar h1 {
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+/* 2. Gold accent on LIVE indicator */
+.live::first-letter {
+  color: #d4a72c;
+}
+
+.live {
+  text-shadow: 0 1px 2px #d4a72c20;
+}
+
+/* 3. Smooth card hover effects */
+.score-card,
+.fan-chat,
+.ai-commentary,
+.match-details {
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.score-card:hover,
+.fan-chat:hover,
+.ai-commentary:hover,
+.match-details:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #102d2218;
+}
+
+/* Smooth button interaction */
+.score-buttons button:hover,
+.prediction button:hover,
+.chat-input button:hover,
+.ai-commentary button:hover {
+  transform: translateY(-2px);
+}
+
