@@ -47,3 +47,27 @@ KrikBuzz Live uses a client-server architecture. The React frontend communicates
 
 ## 7. Data Storage
 The current implementation stores match score data in backend memory. It does not currently use a persistent database, so data may reset when the backend restarts.
+## 8. System Architecture Diagram
+
+## System Architecture Diagram
+
+User → React Frontend → Express Backend → In-Memory Score
+
+React Frontend ↔ Socket.IO ↔ Backend
+
+## Data Model
+
+- team1: First team
+- team2: Second team
+- score: Current score
+- runs: Runs added
+- wickets: Wicket count
+- overs: Current overs
+- status: Match status
+
+## Architecture Trade-offs
+
+- In-memory storage is simple but data resets when the server restarts.
+- Socket.IO supports real-time updates.
+- REST API handles score updates.
+- A database can be added in the future.

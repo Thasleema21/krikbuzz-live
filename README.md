@@ -50,3 +50,25 @@ npm run dev
 
 ## Data Storage
 Match score data is currently maintained in backend memory and is not stored in a database.
+## Feature Status
+
+- Live score tracking: Implemented
+- Run and wicket updates: Implemented
+- Real-time score synchronization: Implemented
+- Fan chat: Implemented
+- Chat moderation: Implemented
+- AI insights and commentary: Implemented
+- Next over prediction: Implemented
+
+## Test Logins
+
+No login or authentication is required.
+
+## AI Usage Log
+
+AI assistance was used during development for:
+- Understanding and debugging code.
+- Improving frontend and backend integration.
+- Reviewing project documentation.
+
+All features were tested during development.
