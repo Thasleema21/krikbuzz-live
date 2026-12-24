@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import './App.css';
 function App() {
@@ -33,14 +33,13 @@ function App() {
     };
   }, [socket]);
 
+
+
+
   useEffect(() => {
     const newSocket = io('https://krikbuzz-backend-jte1.onrender.com');
 
     setSocket(newSocket);
-
-    newSocket.on('connect', () => {
-      console.log('Socket connected:', newSocket.id);
-    });
 
     newSocket.on('disconnect', () => {
       console.log('Socket disconnected');
@@ -58,26 +57,52 @@ function App() {
       setMessages((prevMessages) => [...prevMessages, newMessage]);
     };
 
+    const handleScoreUpdate = (newScore) => {
+      setScoreData(prev => ({
+        ...prev,
+        ...newScore
+      }));
+    };
+
     socket.on('chatMessage', handleChatMessage);
     socket.on('chatBlocked', (warning) => {
       alert(warning);
     });
+    socket.on('scoreUpdate', handleScoreUpdate);
 
     return () => {
       socket.off('chatMessage', handleChatMessage);
       socket.off('chatBlocked');
+      socket.off('scoreUpdate', handleScoreUpdate);
+    };
+  }, [socket]);
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleChatMessage = (newMessage) => {
+      setMessages((prevMessages) => [...prevMessages, newMessage]);
+    };
+
+    const handleScoreUpdate = (newScore) => {
+      setScoreData(prev => ({
+        ...prev,
+        ...newScore
+      }));
+    };
+
+    socket.on('chatMessage', handleChatMessage);
+    socket.on('chatBlocked', (warning) => {
+      alert(warning);
+    });
+    socket.on('scoreUpdate', handleScoreUpdate);
+
+    return () => {
+      socket.off('chatMessage', handleChatMessage);
+      socket.off('chatBlocked');
+      socket.off('scoreUpdate', handleScoreUpdate);
     };
   }, [socket]);
 
-  useEffect(() => {
-    fetch('https://krikbuzz-backend-jte1.onrender.com/api/score')
-      .then(response => response.json())
-      .then(data => {
-        console.log('Backend score:', data);
-        setScoreData(data);
-      })
-      .catch(error => console.error('Error:', error));
-  }, []);
 
   const [prediction, setPrediction] = useState(8)
   const [message, setMessage] = useState('')
@@ -88,38 +113,54 @@ function App() {
   const [username, setUsername] = useState('Fan');
   const [aiQuestion, setAiQuestion] = useState('')
   const [aiAnswer, setAiAnswer] = useState('')
-  async function updateScore(newRuns, newWickets) {
+
+  async function updateScore(ballRuns, wicket = false) {
     try {
-      const response = await fetch('https://krikbuzz-backend-jte1.onrender.com/api/score/update', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          runs: newRuns,
-          wickets: newWickets
-        })
-      });
+      const response = await fetch(
+        'https://krikbuzz-backend-jte1.onrender.com/api/balls',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            runs: ballRuns,
+            extras: 0,
+            isLegal: true,
+            wicket
+          })
+        }
+      );
 
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error);
+        throw new Error(data.error || 'Ball save failed');
       }
 
+      const scoreResponse = await fetch(
+        'https://krikbuzz-backend-jte1.onrender.com/api/score'
+      );
+
+      const scoreData = await scoreResponse.json();
+
+      if (!scoreResponse.ok) {
+        throw new Error('Score fetch failed');
+      }
+
+      setScoreData(scoreData);
+
+      const [newRuns, newWickets] = scoreData.score.split('/').map(Number);
       setRuns(newRuns);
       setWickets(newWickets);
 
-      setScoreData(prev => ({
-        ...prev,
-        score: data.score
-      }));
+      console.log('Ball saved:', data.ball);
+      console.log('Updated score:', scoreData.score);
 
     } catch (error) {
       console.error('Score update error:', error);
     }
   }
-
 
   function predictRuns() {
     const nextPrediction = Math.floor(Math.random() * 10) + 1
@@ -244,11 +285,11 @@ function App() {
                   +4 Runs
                 </button>
 
-                <button onClick={() => updateScore(runs + 6, wickets)}>
+                <button onClick={() => updateScore(6)}>
                   +6 Runs
                 </button>
 
-                <button onClick={() => updateScore(runs, wickets + 1)}>
+                <button onClick={() => updateScore(0, true)}>
                   Wicket
                 </button>
               </div>

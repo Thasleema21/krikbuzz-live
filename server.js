@@ -4,8 +4,15 @@ import cors from 'cors';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import dotenv from 'dotenv';
+import mongoose from 'mongoose';
+import Ball from './models/Ball.js';
+import dns from 'node:dns';
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 dotenv.config();
+mongoose.connect(process.env.MONGODB_URI)
+    .then(() => console.log('MongoDB connected'))
+    .catch((error) => console.error('MongoDB connection error:', error));
 
 const app = express();
 const httpServer = createServer(app);
@@ -38,15 +45,99 @@ let matchScore = {
     overs: '38.2',
     status: 'Live Demo'
 };
+const MATCH_ID = 'india-australia-demo';
+app.post('/api/balls', async (req, res) => {
+    try {
+        const { runs, extras = 0, isLegal = true, wicket = false } = req.body;
 
-app.get('/api/score', (req, res) => {
-    res.json({
-        team1: matchScore.team1,
-        team2: matchScore.team2,
-        score: `${matchScore.runs}/${matchScore.wickets}`,
-        overs: matchScore.overs,
-        status: matchScore.status
-    });
+        if (
+            !Number.isInteger(runs) || runs < 0 ||
+            !Number.isInteger(extras) || extras < 0 ||
+            typeof isLegal !== 'boolean' ||
+            typeof wicket !== 'boolean'
+        ) {
+            return res.status(400).json({ error: 'Invalid ball data' });
+        }
+
+        const previousBalls = await Ball.find({ matchId: MATCH_ID })
+            .sort({ sequence: -1 })
+            .limit(1);
+
+        const sequence = previousBalls.length
+            ? previousBalls[0].sequence + 1
+            : 1;
+
+        const legalBalls = await Ball.countDocuments({
+            matchId: MATCH_ID,
+            isLegal: true
+        });
+
+        const ball = await Ball.create({
+            matchId: MATCH_ID,
+            sequence,
+            overNumber: Math.floor(legalBalls / 6) + 1,
+            ballNumber: (legalBalls % 6) + 1,
+            runs,
+            extras,
+            isLegal,
+            wicket
+        });
+
+        res.status(201).json({ success: true, ball });
+    } catch (error) {
+        console.error('Ball save error:', error);
+        res.status(500).json({ error: 'Could not save ball' });
+    }
+});
+app.get('/api/balls', async (req, res) => {
+    try {
+        const balls = await Ball.find({ matchId: MATCH_ID })
+            .sort({ sequence: 1 });
+
+        res.json({
+            success: true,
+            balls
+        });
+    } catch (error) {
+        console.error('Ball fetch error:', error);
+        res.status(500).json({ error: 'Could not fetch balls' });
+    }
+});
+app.get('/api/score', async (req, res) => {
+    try {
+        const balls = await Ball.find({ matchId: MATCH_ID });
+
+        const totalRuns = balls.reduce(
+            (total, ball) => total + ball.runs + ball.extras, 0
+        );
+
+        const totalWickets = balls.filter(
+            ball => ball.wicket
+        ).length;
+
+        const legalBalls = balls.filter(
+            ball => ball.isLegal
+        ).length;
+
+        const overs = `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
+
+        const runRate = legalBalls === 0
+            ? 0
+            : Number((totalRuns * 6 / legalBalls).toFixed(2));
+
+        res.json({
+            team1: matchScore.team1,
+            team2: matchScore.team2,
+            score: `${totalRuns}/${totalWickets}`,
+            overs,
+            runRate,
+            status: matchScore.status
+        });
+
+    } catch (error) {
+        console.error('Score calculation error:', error);
+        res.status(500).json({ error: 'Could not calculate score' });
+    }
 });
 app.post('/api/score/update', (req, res) => {
     const { runs, wickets } = req.body;
