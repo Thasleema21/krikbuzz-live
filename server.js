@@ -43,23 +43,27 @@ async function createAdminUser() {
         return;
     }
 
-    const existingAdmin = await User.findOne({ username });
-
-    if (existingAdmin) {
-        console.log('Admin account already exists');
-        return;
-    }
-
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    await User.create({
-        username,
-        password: hashedPassword,
-        role: 'admin'
-    });
+    await User.findOneAndUpdate(
+        { username },
+        {
+            $set: {
+                password: hashedPassword,
+                role: 'admin'
+            },
+            $setOnInsert: {
+                username
+            }
+        },
+        { upsert: true, new: true }
+    );
 
-    console.log('Admin account created');
+    console.log('Admin account ready');
 }
+
+
+
 async function startServer() {
     try {
         await mongoose.connect(process.env.MONGODB_URI, {
