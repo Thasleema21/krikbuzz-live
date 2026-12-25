@@ -8,9 +8,26 @@ import mongoose from 'mongoose';
 import Ball from './models/Ball.js';
 
 dotenv.config();
-mongoose.connect(process.env.MONGODB_URI)
-    .then(() => console.log('MongoDB connected'))
-    .catch((error) => console.error('MongoDB connection error:', error));
+
+async function startServer() {
+    try {
+        await mongoose.connect(process.env.MONGODB_URI, {
+            serverSelectionTimeoutMS: 15000
+        });
+
+        console.log('MongoDB connected');
+
+        const PORT = process.env.PORT || 5000;
+
+        httpServer.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+
+    } catch (error) {
+        console.error('MongoDB connection error:', error.message);
+        process.exit(1);
+    }
+}
 
 const app = express();
 const httpServer = createServer(app);
@@ -192,8 +209,4 @@ io.on('connection', (socket) => {
     });
 });
 
-const PORT = process.env.PORT || 5000;
-
-httpServer.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-});
+startServer();
