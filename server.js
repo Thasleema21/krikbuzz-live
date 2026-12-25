@@ -140,6 +140,7 @@ app.post('/api/register', async (req, res) => {
 app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
+        console.log('Username matches admin config:', username === process.env.ADMIN_USERNAME);
         const user = await User.findOne({ username });
         console.log('Login username found:', !!user);
         console.log('Login role:', user?.role);
