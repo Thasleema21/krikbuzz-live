@@ -6,8 +6,6 @@ import { Server } from 'socket.io';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import Ball from './models/Ball.js';
-import dns from 'node:dns';
-dns.setServers(['8.8.8.8', '8.8.4.4']);
 
 dotenv.config();
 mongoose.connect(process.env.MONGODB_URI)
