@@ -6,8 +6,25 @@ import { Server } from 'socket.io';
 import dotenv from 'dotenv';
 import mongoose from 'mongoose';
 import Ball from './models/Ball.js';
+import User from './models/User.js';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 
 dotenv.config();
+function authMiddleware(req, res, next) {
+    const token = req.headers.authorization?.split(' ')[1];
+
+    if (!token) {
+        return res.status(401).json({ error: 'Access denied' });
+    }
+
+    try {
+        req.user = jwt.verify(token, process.env.JWT_SECRET);
+        next();
+    } catch (error) {
+        return res.status(401).json({ error: 'Invalid token' });
+    }
+}
 
 async function startServer() {
     try {
@@ -47,7 +64,79 @@ const io = new Server(httpServer, {
         methods: ['GET', 'POST']
     }
 });
+app.post('/api/register', async (req, res) => {
+    try {
+        const { username, password } = req.body;
 
+        if (!username || !password || password.length < 8) {
+            return res.status(400).json({
+                error: 'Username and password (minimum 8 characters) required'
+            });
+
+            app.post('/api/login', async (req, res) => {
+                try {
+                    const { username, password } = req.body;
+
+                    const user = await User.findOne({ username });
+
+                    if (!user) {
+                        return res.status(401).json({ error: 'Invalid username or password' });
+                    }
+
+                    const passwordMatch = await bcrypt.compare(password, user.password);
+
+                    if (!passwordMatch) {
+                        return res.status(401).json({ error: 'Invalid username or password' });
+                    }
+
+                    const token = jwt.sign(
+                        { userId: user._id, username: user.username, role: user.role },
+                        process.env.JWT_SECRET,
+                        { expiresIn: '1d' }
+                    );
+
+                    res.json({
+                        success: true,
+                        token,
+                        username: user.username,
+                        role: user.role
+                    });
+                    app.get('/api/profile', authMiddleware, (req, res) => {
+                        res.json({
+                            success: true,
+                            user: req.user
+                        });
+                    });
+                } catch (error) {
+                    console.error('Login error:', error);
+                    res.status(500).json({ error: 'Login failed' });
+                }
+            });
+        }
+
+        const existingUser = await User.findOne({ username });
+
+        if (existingUser) {
+            return res.status(409).json({ error: 'Username already exists' });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        const user = await User.create({
+            username,
+            password: hashedPassword,
+            role: 'fan'
+        });
+
+        res.status(201).json({
+            success: true,
+            message: 'Registration successful'
+        });
+    } catch (error) {
+        console.error('Registration error:', error);
+        res.status(500).json({ error: 'Registration failed' });
+    }
+});
 app.get('/', (req, res) => {
     res.send('Krikbuzz Live Backend is running!');
 });
