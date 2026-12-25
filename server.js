@@ -141,6 +141,9 @@ app.post('/api/login', async (req, res) => {
     try {
         const { username, password } = req.body;
         const user = await User.findOne({ username });
+        console.log('Login username found:', !!user);
+        console.log('Login role:', user?.role);
+        console.log('Password hash exists:', !!user?.password);
 
         if (!user || !(await bcrypt.compare(password, user.password))) {
             return res.status(401).json({
