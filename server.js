@@ -72,46 +72,6 @@ app.post('/api/register', async (req, res) => {
             return res.status(400).json({
                 error: 'Username and password (minimum 8 characters) required'
             });
-
-            app.post('/api/login', async (req, res) => {
-                try {
-                    const { username, password } = req.body;
-
-                    const user = await User.findOne({ username });
-
-                    if (!user) {
-                        return res.status(401).json({ error: 'Invalid username or password' });
-                    }
-
-                    const passwordMatch = await bcrypt.compare(password, user.password);
-
-                    if (!passwordMatch) {
-                        return res.status(401).json({ error: 'Invalid username or password' });
-                    }
-
-                    const token = jwt.sign(
-                        { userId: user._id, username: user.username, role: user.role },
-                        process.env.JWT_SECRET,
-                        { expiresIn: '1d' }
-                    );
-
-                    res.json({
-                        success: true,
-                        token,
-                        username: user.username,
-                        role: user.role
-                    });
-                    app.get('/api/profile', authMiddleware, (req, res) => {
-                        res.json({
-                            success: true,
-                            user: req.user
-                        });
-                    });
-                } catch (error) {
-                    console.error('Login error:', error);
-                    res.status(500).json({ error: 'Login failed' });
-                }
-            });
         }
 
         const existingUser = await User.findOne({ username });
@@ -122,7 +82,7 @@ app.post('/api/register', async (req, res) => {
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        const user = await User.create({
+        await User.create({
             username,
             password: hashedPassword,
             role: 'fan'
@@ -136,6 +96,42 @@ app.post('/api/register', async (req, res) => {
         console.error('Registration error:', error);
         res.status(500).json({ error: 'Registration failed' });
     }
+});
+
+app.post('/api/login', async (req, res) => {
+    try {
+        const { username, password } = req.body;
+        const user = await User.findOne({ username });
+
+        if (!user || !(await bcrypt.compare(password, user.password))) {
+            return res.status(401).json({
+                error: 'Invalid username or password'
+            });
+        }
+
+        const token = jwt.sign(
+            { userId: user._id, username: user.username, role: user.role },
+            process.env.JWT_SECRET,
+            { expiresIn: '1d' }
+        );
+
+        res.json({
+            success: true,
+            token,
+            username: user.username,
+            role: user.role
+        });
+    } catch (error) {
+        console.error('Login error:', error);
+        res.status(500).json({ error: 'Login failed' });
+    }
+});
+
+app.get('/api/profile', authMiddleware, (req, res) => {
+    res.json({
+        success: true,
+        user: req.user
+    });
 });
 app.get('/', (req, res) => {
     res.send('Krikbuzz Live Backend is running!');
