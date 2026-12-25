@@ -34,6 +34,32 @@ function adminMiddleware(req, res, next) {
 
     next();
 }
+async function createAdminUser() {
+    const username = process.env.ADMIN_USERNAME;
+    const password = process.env.ADMIN_PASSWORD;
+
+    if (!username || !password) {
+        console.log('Admin credentials not configured');
+        return;
+    }
+
+    const existingAdmin = await User.findOne({ username });
+
+    if (existingAdmin) {
+        console.log('Admin account already exists');
+        return;
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    await User.create({
+        username,
+        password: hashedPassword,
+        role: 'admin'
+    });
+
+    console.log('Admin account created');
+}
 async function startServer() {
     try {
         await mongoose.connect(process.env.MONGODB_URI, {
@@ -41,6 +67,7 @@ async function startServer() {
         });
 
         console.log('MongoDB connected');
+        await createAdminUser();
 
         const PORT = process.env.PORT || 5000;
 
