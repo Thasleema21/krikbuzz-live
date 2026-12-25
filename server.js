@@ -25,7 +25,15 @@ function authMiddleware(req, res, next) {
         return res.status(401).json({ error: 'Invalid token' });
     }
 }
+function adminMiddleware(req, res, next) {
+    if (req.user?.role !== 'admin') {
+        return res.status(403).json({
+            error: 'Admin access required'
+        });
+    }
 
+    next();
+}
 async function startServer() {
     try {
         await mongoose.connect(process.env.MONGODB_URI, {
@@ -131,6 +139,13 @@ app.get('/api/profile', authMiddleware, (req, res) => {
     res.json({
         success: true,
         user: req.user
+    });
+});
+app.get('/api/admin', authMiddleware, adminMiddleware, (req, res) => {
+    res.json({
+        success: true,
+        message: 'Welcome, Admin!',
+        user: req.user.username
     });
 });
 app.get('/', (req, res) => {
