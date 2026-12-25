@@ -36,6 +36,7 @@ function adminMiddleware(req, res, next) {
 }
 async function createAdminUser() {
     const username = process.env.ADMIN_USERNAME;
+    console.log('Admin username length:', username.length);
     const password = process.env.ADMIN_PASSWORD;
 
     if (!username || !password) {
