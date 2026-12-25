@@ -1,43 +1,60 @@
-﻿import { useState, useEffect } from 'react';
+﻿
+import { useState, useEffect } from 'react';
 import { io } from 'socket.io-client';
 import './App.css';
+
 function App() {
-  const [runs, setRuns] = useState(245)
-  const [wickets, setWickets] = useState(4)
+  const [runs, setRuns] = useState(0);
+  const [wickets, setWickets] = useState(0);
   const [socket, setSocket] = useState(null);
   const [scoreData, setScoreData] = useState(null);
+
+  const [prediction, setPrediction] = useState(8);
+  const [message, setMessage] = useState('');
+  const [messages, setMessages] = useState([
+    { username: 'Krikbuzz', text: 'Welcome to Krikbuzz Live!' },
+    { username: 'Fan', text: 'India is playing well!' }
+  ]);
+
+  const [username, setUsername] = useState('Fan');
+  const [aiQuestion, setAiQuestion] = useState('');
+  const [aiAnswer, setAiAnswer] = useState('');
+
+  // 1. Load initial score from backend
   useEffect(() => {
-    if (!socket) return;
+    async function loadScore() {
+      try {
+        const response = await fetch(
+          'https://krikbuzz-backend-jte1.onrender.com/api/score'
+        );
 
-    const handleChatMessage = (newMessage) => {
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
-    };
+        if (!response.ok) {
+          throw new Error('Score fetch failed');
+        }
 
-    const handleScoreUpdate = (newScore) => {
-      setScoreData(prev => ({
-        ...prev,
-        score: newScore.score
-      }));
-    };
+        const data = await response.json();
 
-    socket.on('chatMessage', handleChatMessage);
-    socket.on('chatBlocked', (warning) => {
-      alert(warning);
-    });
-    socket.on('scoreUpdate', handleScoreUpdate);
+        setScoreData(data);
 
-    return () => {
-      socket.off('chatMessage', handleChatMessage);
-      socket.off('chatBlocked');
-      socket.off('scoreUpdate', handleScoreUpdate);
-    };
-  }, [socket]);
+        const [newRuns, newWickets] = data.score.split('/').map(Number);
+        setRuns(newRuns);
+        setWickets(newWickets);
 
+        console.log('Initial score loaded:', data.score);
 
+      } catch (error) {
+        console.error('Initial score loading error:', error);
+      }
+    }
 
+    loadScore();
+  }, []);
 
+  // 2. Connect Socket.IO
   useEffect(() => {
-    const newSocket = io('https://krikbuzz-backend-jte1.onrender.com');
+    const newSocket = io(
+      'https://krikbuzz-backend-jte1.onrender.com'
+    );
 
     setSocket(newSocket);
 
@@ -50,70 +67,48 @@ function App() {
     };
   }, []);
 
+  // 3. Handle chat and live score events
   useEffect(() => {
     if (!socket) return;
 
     const handleChatMessage = (newMessage) => {
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        newMessage
+      ]);
+    };
+
+    const handleChatBlocked = (warning) => {
+      alert(warning);
     };
 
     const handleScoreUpdate = (newScore) => {
-      setScoreData(prev => ({
+      setScoreData((prev) => ({
         ...prev,
         ...newScore
       }));
+
+      if (newScore.score) {
+        const [newRuns, newWickets] =
+          newScore.score.split('/').map(Number);
+
+        setRuns(newRuns);
+        setWickets(newWickets);
+      }
     };
 
     socket.on('chatMessage', handleChatMessage);
-    socket.on('chatBlocked', (warning) => {
-      alert(warning);
-    });
+    socket.on('chatBlocked', handleChatBlocked);
     socket.on('scoreUpdate', handleScoreUpdate);
 
     return () => {
       socket.off('chatMessage', handleChatMessage);
-      socket.off('chatBlocked');
-      socket.off('scoreUpdate', handleScoreUpdate);
-    };
-  }, [socket]);
-  useEffect(() => {
-    if (!socket) return;
-
-    const handleChatMessage = (newMessage) => {
-      setMessages((prevMessages) => [...prevMessages, newMessage]);
-    };
-
-    const handleScoreUpdate = (newScore) => {
-      setScoreData(prev => ({
-        ...prev,
-        ...newScore
-      }));
-    };
-
-    socket.on('chatMessage', handleChatMessage);
-    socket.on('chatBlocked', (warning) => {
-      alert(warning);
-    });
-    socket.on('scoreUpdate', handleScoreUpdate);
-
-    return () => {
-      socket.off('chatMessage', handleChatMessage);
-      socket.off('chatBlocked');
+      socket.off('chatBlocked', handleChatBlocked);
       socket.off('scoreUpdate', handleScoreUpdate);
     };
   }, [socket]);
 
-
-  const [prediction, setPrediction] = useState(8)
-  const [message, setMessage] = useState('')
-  const [messages, setMessages] = useState([
-    'Welcome to Krikbuzz Live!',
-    'India is playing well!'
-  ])
-  const [username, setUsername] = useState('Fan');
-  const [aiQuestion, setAiQuestion] = useState('')
-  const [aiAnswer, setAiAnswer] = useState('')
-
+  // 4. Update cricket score
   async function updateScore(ballRuns, wicket = false) {
     try {
       const response = await fetch(
@@ -150,7 +145,9 @@ function App() {
 
       setScoreData(scoreData);
 
-      const [newRuns, newWickets] = scoreData.score.split('/').map(Number);
+      const [newRuns, newWickets] =
+        scoreData.score.split('/').map(Number);
+
       setRuns(newRuns);
       setWickets(newWickets);
 
@@ -162,10 +159,13 @@ function App() {
     }
   }
 
+  // 5. Next over prediction
   function predictRuns() {
-    const nextPrediction = Math.floor(Math.random() * 10) + 1
-    setPrediction(nextPrediction)
+    const nextPrediction = Math.floor(Math.random() * 10) + 1;
+    setPrediction(nextPrediction);
   }
+
+  // 6. Send fan chat message
   function sendMessage() {
     if (message.trim() === '' || !socket) return;
 
@@ -177,26 +177,27 @@ function App() {
     setMessage('');
   }
 
+  // 7. Ask Match
   function askAI() {
-    if (aiQuestion.trim() === '') return;
+    if (!aiQuestion.trim()) return;
+
+    if (!scoreData) {
+      setAiAnswer('Score is still loading. Please try again.');
+      return;
+    }
 
     const question = aiQuestion.toLowerCase();
-
     let answer = '';
 
     if (question.includes('score')) {
       answer = `Current score: ${scoreData.team1} ${scoreData.score}`;
-    }
-    else if (question.includes('team')) {
+    } else if (question.includes('team')) {
       answer = `Today's match is ${scoreData.team1} vs ${scoreData.team2}`;
-    }
-    else if (question.includes('over')) {
+    } else if (question.includes('over')) {
       answer = `Current overs: ${scoreData.overs}`;
-    }
-    else if (question.includes('wicket')) {
+    } else if (question.includes('wicket')) {
       answer = `Current score: ${scoreData.score}`;
-    }
-    else {
+    } else {
       answer = 'I can answer questions about score, teams, overs and wickets.';
     }
 
@@ -206,15 +207,18 @@ function App() {
 
   return (
     <div className="app">
+
       <header className="navbar">
         <h1>🏏 Krikbuzz Live</h1>
         <span>LIVE CRICKET SCORES</span>
       </header>
 
       <main className="container">
+
         <p className="live">
           ● {scoreData ? scoreData.status.toUpperCase() : 'LOADING...'}
         </p>
+
         <div className="fan-chat">
           <h3>💬 Fan Chat</h3>
 
@@ -224,28 +228,29 @@ function App() {
                 <strong>{msg.username}:</strong> {msg.text}
               </p>
             ))}
+          </div>
 
-            <div className="ai-commentary">
-              <h3>🤖 AI Match Commentary</h3>
-              <p>
-                India is building a strong partnership.
-                The next few overs could be important!
-              </p>
+          <div className="ai-commentary">
+            <h3>🤖 AI Match Commentary</h3>
 
-              <h3>Ask the Match</h3>
-              <p>Want to know something about this match?</p>
-              <input
-                type="text"
-                placeholder="Ask a match question..."
-                value={aiQuestion}
-                onChange={(e) => setAiQuestion(e.target.value)}
-              />
+            <p>
+              India is building a strong partnership.
+              The next few overs could be important!
+            </p>
 
-              <button onClick={askAI}>Ask AI</button>
+            <h3>Ask the Match</h3>
+            <p>Want to know something about this match?</p>
 
-              <p>{aiAnswer}</p>
-              <button>Ask AI</button>
-            </div>
+            <input
+              type="text"
+              placeholder="Ask a match question..."
+              value={aiQuestion}
+              onChange={(e) => setAiQuestion(e.target.value)}
+            />
+
+            <button onClick={askAI}>Ask AI</button>
+
+            <p>{aiAnswer}</p>
           </div>
 
           <div className="chat-input">
@@ -255,6 +260,7 @@ function App() {
               value={username}
               onChange={(e) => setUsername(e.target.value)}
             />
+
             <input
               type="text"
               placeholder="Type your message..."
@@ -267,39 +273,52 @@ function App() {
         </div>
 
         <section className="score-card">
+
           <h2>India vs Australia</h2>
-          <p className="match-info">3rd ODI • India Tour of Australia</p>
+          <p className="match-info">
+            3rd ODI • India Tour of Australia
+          </p>
 
           <div className="score">
+
             <h1>
-              {scoreData ? `${scoreData.team1} ${scoreData.score}` : 'Loading score...'}
+              {scoreData
+                ? `${scoreData.team1} ${scoreData.score}`
+                : 'Loading score...'}
             </h1>
-            <p>Overs: {scoreData ? scoreData.overs : 'Loading...'}</p>
+
+            <p>
+              Overs: {scoreData ? scoreData.overs : 'Loading...'}
+            </p>
+
             <div className="score-buttons">
-              <div className="score-buttons">
-                <button onClick={() => updateScore(runs + 1, wickets)}>
-                  +1 Run
-                </button>
+              <button onClick={() => updateScore(1, false)}>
+                +1 Run
+              </button>
 
-                <button onClick={() => updateScore(runs + 4, wickets)}>
-                  +4 Runs
-                </button>
+              <button onClick={() => updateScore(4, false)}>
+                +4 Runs
+              </button>
 
-                <button onClick={() => updateScore(6)}>
-                  +6 Runs
-                </button>
+              <button onClick={() => updateScore(6, false)}>
+                +6 Runs
+              </button>
 
-                <button onClick={() => updateScore(0, true)}>
-                  Wicket
-                </button>
-              </div>
-            </div><div className="prediction">
+              <button onClick={() => updateScore(0, true)}>
+                Wicket
+              </button>
+            </div>
+
+            <div className="prediction">
               <h3>🤖 Next Over Prediction</h3>
+
               <p>Expected Runs: {prediction}</p>
+
               <button onClick={predictRuns}>
                 Predict Next Over
               </button>
             </div>
+
           </div>
 
           <div className="teams">
@@ -315,23 +334,34 @@ function App() {
             )}
 
             <div>
-              <h3>🇦🇺 {scoreData ? scoreData.team2 : 'Australia'}</h3>
-              <p>{scoreData ? 'Waiting for batting update' : 'Loading...'}</p>
+              <h3>
+                🇦🇺 {scoreData ? scoreData.team2 : 'Australia'}
+              </h3>
+
+              <p>
+                {scoreData
+                  ? 'Waiting for batting update'
+                  : 'Loading...'}
+              </p>
             </div>
+
           </div>
 
           <p className="status">
             India need a strong finish!
           </p>
+
           <div className="match-details">
             <h3>Match Details</h3>
             <p>Venue: Melbourne Cricket Ground</p>
             <p>Batting: India</p>
             <p>Current Run Rate: 6.39</p>
-            <p>Wickets: 4</p>
+            <p>Wickets: {wickets}</p>
           </div>
+
           <div className="recent-balls">
             <h3>Recent Balls</h3>
+
             <div className="balls">
               <span>1</span>
               <span>4</span>
@@ -341,10 +371,11 @@ function App() {
               <span>6</span>
             </div>
           </div>
+
         </section>
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
