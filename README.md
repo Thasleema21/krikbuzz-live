@@ -1,63 +1,108 @@
-# KrikBuzz Live – System Architecture
+# KrikBuzz Live
 
-## Overview
+KrikBuzz Live is a real-time cricket score tracking and fan engagement web application. It provides live score updates, ball-by-ball tracking, and fan interaction features.
 
-KrikBuzz Live uses a React frontend and a Node.js/Express backend. Socket.IO enables real-time communication between the server and connected fans. MongoDB stores ball-by-ball delivery history.
+## Features
 
-## Architecture Flow
+- Live cricket score display
+- Run and wicket tracking
+- Real-time score synchronization using Socket.IO
+- Fan chat with basic message moderation
+- Recent ball tracking
+- Saved ball history and replay for reconnecting users
+- Basic next-over prediction placeholder
+- Fan registration and login APIs
+- Responsive user interface
 
-```text
-Fan / Admin
-    |
-    v
-React Frontend (Vite)
-    |
-    | REST API
-    v
-Node.js + Express Backend
-    |
-    +---- MongoDB
-    |      Ball History
-    |
-    +---- Socket.IO
-           Real-time Score Updates
-           Fan Chat
-           Ball Replay on Reconnection
+## Tech Stack
+
+- **Frontend:** React, Vite, CSS
+- **Backend:** Node.js, Express.js
+- **Real-time communication:** Socket.IO
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JSON Web Tokens (JWT)
+- **API:** REST API
+
+## Live Demo
+
+- **Frontend:** https://krikbuzz-live-ochre.vercel.app
+- **Backend:** https://krikbuzz-backend-jte1.onrender.com
+
+## Run Locally
+
+Install dependencies:
+
+```bash
+npm install
 ```
 
-## Main Components
+Start the backend:
 
-### 1. Frontend
-- Built with React and Vite.
-- Displays match scores and recent deliveries.
-- Connects to the backend for live updates and fan chat.
+```bash
+npm start
+```
 
-### 2. Backend
-- Built using Node.js and Express.
-- Provides REST API endpoints.
-- Handles fan registration and login APIs.
-- Manages match updates and Socket.IO events.
+Start the frontend in another terminal:
 
-### 3. Database
-- MongoDB stores ball-by-ball delivery records.
-- Saved deliveries can be retrieved for reconnecting users.
+```bash
+npm run dev
+```
 
-### 4. Real-time Communication
-- Socket.IO supports live score synchronization and fan chat.
-- The server sends saved ball history to users when they reconnect.
+## Project Structure
 
-## Important API and Event Areas
+- `src/` – React frontend components and styles
+- `server.js` – Express and Socket.IO backend
+- `package.json` – Project dependencies and scripts
 
-- `/api/register` – Fan registration.
-- `/api/login` – Fan login.
-- `/api/balls` – Retrieves saved ball history.
-- `/api/score/update` – Handles score updates.
-- `ballReplay` – Sends saved deliveries to reconnecting clients.
+## Data Storage
 
-## Current Limitations
+MongoDB stores ball-by-ball delivery history. The application uses this saved history to replay deliveries when fans reconnect. Some live match state is maintained separately by the backend.
 
-- The frontend login and registration interface is not implemented.
-- Admin authorization is not fully verified.
-- Next-over prediction is currently a placeholder.
-- AI commentary and Ask Match are not fully implemented.
-- Some features require additional testing and improvement.
+## Feature Status
+
+- Live score tracking: Implemented
+- Run and wicket updates: Implemented
+- Real-time score synchronization: Implemented
+- Fan chat: Implemented
+- Basic chat moderation: Implemented
+- Ball history and reconnect replay: Implemented and tested
+- Fan registration and login APIs: Basic API functionality tested
+- Admin authorization: Not fully verified
+- Next-over prediction: Placeholder
+- AI commentary and Ask Match: Not fully implemented
+
+## Authentication
+
+Fan registration and login APIs are available on the backend. A frontend login and registration interface is not currently included.
+
+## AI Usage Log
+
+AI assistance was used during development for:
+- Understanding and debugging code
+- Improving frontend and backend integration
+- Reviewing project documentation
+## Feature Status
+
+- Live score tracking: Implemented
+- Run and wicket updates: Implemented
+- Real-time score synchronization: Implemented
+- Fan chat: Implemented
+- Basic chat moderation: Implemented
+- Ball history and reconnect replay: Implemented and tested
+- Fan registration and login APIs: Basic API functionality tested
+- Admin authorization: Not fully verified
+- Next-over prediction: Placeholder
+- AI commentary and Ask Match: Not fully implemented
+
+## Test Logins
+
+- Fan registration and login APIs were tested using a temporary test account.
+- No frontend login interface is currently available.
+- No permanent demo credentials are provided.
+
+## AI Usage Log
+
+AI assistance was used during development for:
+- Understanding and debugging code
+- Improving frontend and backend integration
+- Reviewing project documentation
