@@ -8,6 +8,7 @@ function App() {
   const [wickets, setWickets] = useState(0);
   const [socket, setSocket] = useState(null);
   const [scoreData, setScoreData] = useState(null);
+  const [balls, setBalls] = useState([]);
 
   const [prediction, setPrediction] = useState(8);
   const [message, setMessage] = useState('');
@@ -19,7 +20,26 @@ function App() {
   const [username, setUsername] = useState('Fan');
   const [aiQuestion, setAiQuestion] = useState('');
   const [aiAnswer, setAiAnswer] = useState('');
+  // Load saved ball history
+  useEffect(() => {
+    async function loadBalls() {
+      try {
+        const response = await fetch(
+          'https://krikbuzz-backend-jte1.onrender.com/api/balls'
+        );
 
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          setBalls(data.balls);
+        }
+      } catch (error) {
+        console.error('Ball history error:', error);
+      }
+    }
+
+    loadBalls();
+  }, []);
   // 1. Load initial score from backend
   useEffect(() => {
     async function loadScore() {
@@ -81,7 +101,12 @@ function App() {
     const handleChatBlocked = (warning) => {
       alert(warning);
     };
-
+    const handleBallReplay = (data) => {
+      if (data && Array.isArray(data.balls)) {
+        setBalls(data.balls);
+        console.log('Ball replay received:', data.balls.length);
+      }
+    };
     const handleScoreUpdate = (newScore) => {
       setScoreData((prev) => ({
         ...prev,
@@ -100,11 +125,13 @@ function App() {
     socket.on('chatMessage', handleChatMessage);
     socket.on('chatBlocked', handleChatBlocked);
     socket.on('scoreUpdate', handleScoreUpdate);
+    socket.on('ballReplay', handleBallReplay);
 
     return () => {
       socket.off('chatMessage', handleChatMessage);
       socket.off('chatBlocked', handleChatBlocked);
       socket.off('scoreUpdate', handleScoreUpdate);
+      socket.off('ballReplay', handleBallReplay);
     };
   }, [socket]);
 
@@ -361,14 +388,12 @@ function App() {
 
           <div className="recent-balls">
             <h3>Recent Balls</h3>
-
             <div className="balls">
-              <span>1</span>
-              <span>4</span>
-              <span>0</span>
-              <span>2</span>
-              <span>W</span>
-              <span>6</span>
+              {balls.slice(-6).map((ball) => (
+                <span key={ball.sequence}>
+                  {ball.wicket ? 'W' : ball.runs}
+                </span>
+              ))}
             </div>
           </div>
 

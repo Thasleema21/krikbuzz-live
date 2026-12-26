@@ -316,8 +316,17 @@ app.post('/api/score/update', (req, res) => {
         score: `${matchScore.runs}/${matchScore.wickets}`
     });
 });
-io.on('connection', (socket) => {
+io.on('connection', async (socket) => {
     console.log('A user connected:', socket.id);
+    // Replay saved deliveries to a newly connected fan
+    try {
+        const balls = await Ball.find({ matchId: MATCH_ID })
+            .sort({ sequence: 1 });
+
+        socket.emit('ballReplay', { balls });
+    } catch (error) {
+        console.error('Ball replay error:', error);
+    }
 
     socket.on('chatMessage', (message) => {
         if (
