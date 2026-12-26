@@ -1,73 +1,63 @@
 # KrikBuzz Live – System Architecture
 
-## 1. Overview
-KrikBuzz Live uses a client-server architecture. The React frontend communicates with the Node.js backend through REST APIs and Socket.IO.
+## Overview
 
-## 2. Architecture Components
+KrikBuzz Live uses a React frontend and a Node.js/Express backend. Socket.IO enables real-time communication between the server and connected fans. MongoDB stores ball-by-ball delivery history.
 
-### Frontend
-- Built using React and Vite.
-- Displays live cricket scores, match information, fan chat, and AI insights.
-- Sends score update requests to the backend.
-- Connects to the backend using Socket.IO for real-time events.
+## Architecture Flow
 
-### Backend
-- Built using Node.js and Express.js.
-- Handles score retrieval and score updates.
-- Uses Socket.IO for real-time communication.
-- Validates incoming score update requests.
-- Moderates chat messages.
+```text
+Fan / Admin
+    |
+    v
+React Frontend (Vite)
+    |
+    | REST API
+    v
+Node.js + Express Backend
+    |
+    +---- MongoDB
+    |      Ball History
+    |
+    +---- Socket.IO
+           Real-time Score Updates
+           Fan Chat
+           Ball Replay on Reconnection
+```
 
-## 3. API Endpoints
+## Main Components
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| GET | `/api/score` | Retrieve current match score |
-| POST | `/api/score/update` | Update runs and wickets |
+### 1. Frontend
+- Built with React and Vite.
+- Displays match scores and recent deliveries.
+- Connects to the backend for live updates and fan chat.
 
-## 4. Real-Time Events
+### 2. Backend
+- Built using Node.js and Express.
+- Provides REST API endpoints.
+- Handles fan registration and login APIs.
+- Manages match updates and Socket.IO events.
 
-- `scoreUpdate` – Broadcasts updated match scores.
-- `chatMessage` – Sends chat messages to connected users.
-- `chatBlocked` – Notifies users when a message is blocked.
+### 3. Database
+- MongoDB stores ball-by-ball delivery records.
+- Saved deliveries can be retrieved for reconnecting users.
 
-## 5. Data Flow
+### 4. Real-time Communication
+- Socket.IO supports live score synchronization and fan chat.
+- The server sends saved ball history to users when they reconnect.
 
-1. User interacts with the React frontend.
-2. Frontend sends an API request to Express.
-3. Backend validates and updates match score data.
-4. Backend returns the updated score.
-5. Socket.IO broadcasts score updates to connected clients.
-6. Frontend updates the displayed score.
+## Important API and Event Areas
 
-## 6. Deployment
+- `/api/register` – Fan registration.
+- `/api/login` – Fan login.
+- `/api/balls` – Retrieves saved ball history.
+- `/api/score/update` – Handles score updates.
+- `ballReplay` – Sends saved deliveries to reconnecting clients.
 
-- Frontend: Vercel
-- Backend: Render
+## Current Limitations
 
-## 7. Data Storage
-The current implementation stores match score data in backend memory. It does not currently use a persistent database, so data may reset when the backend restarts.
-## 8. System Architecture Diagram
-
-## System Architecture Diagram
-
-User → React Frontend → Express Backend → In-Memory Score
-
-React Frontend ↔ Socket.IO ↔ Backend
-
-## Data Model
-
-- team1: First team
-- team2: Second team
-- score: Current score
-- runs: Runs added
-- wickets: Wicket count
-- overs: Current overs
-- status: Match status
-
-## Architecture Trade-offs
-
-- In-memory storage is simple but data resets when the server restarts.
-- Socket.IO supports real-time updates.
-- REST API handles score updates.
-- A database can be added in the future.
+- The frontend login and registration interface is not implemented.
+- Admin authorization is not fully verified.
+- Next-over prediction is currently a placeholder.
+- AI commentary and Ask Match are not fully implemented.
+- Some features require additional testing and improvement.
